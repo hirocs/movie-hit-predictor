@@ -18,6 +18,8 @@ This project follows on from a smaller first project ([spiderman-box-office-anal
 
 **Note:** the dataset itself is not included in this repo (see `.gitignore`). Download `tmdb_5000_movies.csv` and `tmdb_5000_credits.csv` from Kaggle and place them in a `data/` folder to run the code.
 
+> **`tmdb_5000_credits.csv` is downloaded but not currently used.** All cleaning, features, and modeling in this project rely only on `tmdb_5000_movies.csv`. The credits file (cast and crew data) is a planned future addition — see [Future Improvements](#future-improvements).
+
 ## Approach
 
 ### 1. Cleaning
@@ -66,6 +68,13 @@ contributed to this prediction are:
 An early version of the agent's prompt produced fluent but occasionally invented explanations — e.g. claiming a release month was chosen because it would be "well-received by audiences," a claim SHAP values don't actually support. This is a known behavior of LLMs: even when given real, correct data, they can pad explanations with plausible-sounding but ungrounded reasoning.
 
 I fixed this by explicitly constraining the prompt to only use the provided SHAP values and instructing the model to say "I don't know" rather than speculate. The result was a noticeably more accurate, grounded explanation — a small but concrete example of how prompt design affects factual reliability in LLM applications.
+
+## Future Improvements
+
+- **Use `tmdb_5000_credits.csv`**: merge on movie ID to bring in cast and crew data (e.g. cast size, lead actor, director) — likely a stronger predictor of success than genre/budget alone
+- Let the agent search the full dataset, not just the 20% test split
+- Try a continuous target (predicted revenue) instead of a binary Hit/Flop cutoff
+- Build a simple web UI (e.g. Streamlit) instead of a terminal-based agent
 
 ## Limitations
 
