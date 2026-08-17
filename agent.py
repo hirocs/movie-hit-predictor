@@ -69,15 +69,44 @@ Feature contributions (SHAP values) toward predicting "Hit":
 
 User's question: {question}
 
-Answer the user's question clearly and conversationally, grounding your explanation in the SHAP values above. Don't make up information not present in the data."""
-
+Answer the user's question using ONLY the SHAP values listed above. Do not speculate about why a feature had its effect, do not add outside knowledge about the movie, and do not claim the model was "right" or "wrong" about individual features — SHAP values show contribution direction and size only, not correctness. If a reason isn't supported by the numbers, say you don't know rather than guessing. Keep the explanation grounded strictly in the numbers provided."""
     response = ollama.chat(model='llama3.2', messages=[
         {'role': 'user', 'content': prompt}
     ])
     return response['message']['content']
 
-# --- TRY IT OUT ---
+# --- INTERACTIVE MODE ---
 
-movie_index = 0
-answer = ask_agent(movie_index, "Why did the model predict this outcome?")
-print(answer)
+def find_movie_index(title_query):
+    """Find a movie in the test set by (partial) title match"""
+    test_movies = movies.loc[X_test.index]
+    matches = test_movies[test_movies['title'].str.contains(title_query, case=False, na=False)]
+    if len(matches) == 0:
+        return None
+    match_title = matches.iloc[0]['title']
+    match_position = list(X_test.index).index(matches.index[0])
+    return match_position, match_title
+
+print("Movie Hit/Flop Predictor Agent (type 'quit' to exit)")
+print("-" * 50)
+
+while True:
+    title_query = input("\nEnter a movie title (or part of it): ").strip()
+    if title_query.lower() == 'quit':
+        break
+
+    result = find_movie_index(title_query)
+    if result is None:
+        print(f"No movie found matching '{title_query}' in the test set. Try another.")
+        continue
+
+    movie_index, matched_title = result
+    print(f"Found: {matched_title}")
+
+    question = input("What do you want to ask about this prediction? ").strip()
+    if not question:
+        question = "Why did the model predict this outcome?"
+
+    print("\nThinking...\n")
+    answer = ask_agent(movie_index, question)
+    print(answer)
